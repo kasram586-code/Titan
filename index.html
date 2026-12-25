@@ -648,7 +648,7 @@ B.onAuthStateChanged(auth,async user=>{localStorage.setItem('tmail',user?.email|
 .ph{color:#9aa4b2;font-size:13px;margin:8px}#p_mail{color:#77c99a;margin-bottom:12px}
 #pf #pfs{background:#f27d7d;color:#111;border:0;font-weight:800}
 </style>
-<button id="pfb">👤 پروفایل من</button>
+<button id="pfb" aria-label="پروفایل من">👤 پروفایل من</button>
 <div id="pf" class="ov" dir="rtl" hidden><div class="pc"><h2>پروفایل من</h2><label id="pav"><img id="p_img" alt="عکس پروفایل" hidden><span id="p_ph">📷</span><input id="p_file" type="file" accept="image/*" hidden></label><div class="ph">برای انتخاب عکس بزن</div><div id="p_mail" dir="ltr"></div>
 <input id="p_name" placeholder="نام"><input id="p_age" inputmode="numeric" placeholder="سن"><input id="p_height" inputmode="numeric" placeholder="قد (سانتی‌متر)"><input id="p_weight" inputmode="decimal" placeholder="وزن (کیلو)"><input id="p_goal" placeholder="هدف">
 <button id="pfs">ذخیره</button><button id="pfl">تنظیم رمز و Face ID</button><button id="pfx">بستن</button><p id="pfm"></p></div></div>
@@ -710,4 +710,15 @@ let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)
 let asked=false;setInterval(()=>{if(!asked&&uid()&&!get()&&$('tlo')&&$('tl').hidden){asked=true;open(true)}},1000);
 })();
 </script>
-</body></html>
+<style>
+html[dir=rtl] *{letter-spacing:normal!important}
+svg text{font-family:-apple-system,system-ui,Tahoma,sans-serif}
+html[dir=rtl] svg text{direction:rtl;unicode-bidi:plaintext}
+.chart-wrap svg text{font-size:13px}
+html body main{padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#10151d;z-index:8999}
+body #pfb{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:14px;width:52px;height:52px;padding:0;border-radius:50%;font-size:0;background:#f27d7d;border:0;box-shadow:0 8px 22px #0008}
+#pfb::after{content:"👤";font-size:24px}
+body .panel{box-shadow:0 10px 28px #0004}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:active{transform:scale(.98)}
+</style></body></html>
