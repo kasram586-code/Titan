@@ -610,7 +610,7 @@ const mail=f=>f(auth,$('tli').value.trim(),$('tlp').value).catch(fail);
 $('tlin').onclick=()=>mail(B.signInWithEmailAndPassword);
 $('tlup').onclick=()=>mail(B.createUserWithEmailAndPassword);
 let timer;
-B.onAuthStateChanged(auth,async user=>{
+B.onAuthStateChanged(auth,async user=>{localStorage.setItem('tmail',user?.email||'');
  clearInterval(timer);if(!user){$('tl').hidden=false;return}
  try{
   const ref=F.doc(db,'users',user.uid),snap=await F.getDoc(ref),last=localStorage.getItem('titan_uid');
@@ -640,10 +640,18 @@ B.onAuthStateChanged(auth,async user=>{
 .ov[hidden]{display:none}#pf{z-index:100000}#lk{z-index:100001}
 .ov input,.ov button{display:block;width:100%;max-width:360px;margin:10px auto;padding:13px;border-radius:14px;border:1px solid #333;background:#181818;color:#fff;font-size:16px}
 </style>
+<style>
+#pf{background:radial-gradient(circle at top,#3a161a,#0b0d12 55%)}
+.pc{max-width:420px;margin:auto;padding:20px 16px;border:1px solid #ffffff1f;border-radius:28px;background:#151b24}
+#pav{display:flex;align-items:center;justify-content:center;width:130px;height:130px;margin:auto;border-radius:50%;border:3px solid #f27d7d;overflow:hidden;font-size:40px}
+#p_img{width:100%;height:100%;object-fit:cover}#p_img[hidden]{display:none}
+.ph{color:#9aa4b2;font-size:13px;margin:8px}#p_mail{color:#77c99a;margin-bottom:12px}
+#pf #pfs{background:#f27d7d;color:#111;border:0;font-weight:800}
+</style>
 <button id="pfb">👤 پروفایل من</button>
-<div id="pf" class="ov" dir="rtl" hidden><h2>پروفایل من</h2>
+<div id="pf" class="ov" dir="rtl" hidden><div class="pc"><h2>پروفایل من</h2><label id="pav"><img id="p_img" alt="عکس پروفایل" hidden><span id="p_ph">📷</span><input id="p_file" type="file" accept="image/*" hidden></label><div class="ph">برای انتخاب عکس بزن</div><div id="p_mail" dir="ltr"></div>
 <input id="p_name" placeholder="نام"><input id="p_age" inputmode="numeric" placeholder="سن"><input id="p_height" inputmode="numeric" placeholder="قد (سانتی‌متر)"><input id="p_weight" inputmode="decimal" placeholder="وزن (کیلو)"><input id="p_goal" placeholder="هدف">
-<button id="pfs">ذخیره</button><button id="pfl">تنظیم رمز و Face ID</button><button id="pfx">بستن</button><p id="pfm"></p></div>
+<button id="pfs">ذخیره</button><button id="pfl">تنظیم رمز و Face ID</button><button id="pfx">بستن</button><p id="pfm"></p></div></div>
 <div id="lk" class="ov" dir="rtl" hidden><h2 id="lkt"></h2><input id="lkp" type="password" inputmode="numeric" maxlength="8" placeholder="رمز ۴ تا ۸ رقمی"><button id="lkok">تأیید</button><button id="lkf">ورود با Face ID</button><button id="lkx"></button><p id="lkm"></p></div>
 <script>
 (()=>{
@@ -684,8 +692,17 @@ $('lkx').onclick=()=>{
   if(!out&&b){out=true;b.click()}
   else if(out&&!l.hidden){clearInterval(t);localStorage.removeItem(k);done()}},500);
 };
-$('pfb').onclick=()=>{const p=JSON.parse(localStorage.getItem('titan_profile')||'{}');F.forEach(f=>$('p_'+f).value=p[f]||'');$('pfm').textContent='';$('pfl').hidden=!uid();$('pf').hidden=false};
-$('pfs').onclick=()=>{localStorage.setItem('titan_profile',JSON.stringify(Object.fromEntries(F.map(f=>[f,$('p_'+f).value.trim()]))));$('pfm').textContent='ذخیره شد ✅'};
+let photo='';
+const show=()=>{$('p_img').hidden=!photo;$('p_ph').hidden=!!photo;if(photo)$('p_img').src=photo};
+const save=m=>{try{localStorage.setItem('titan_profile',JSON.stringify({...Object.fromEntries(F.map(f=>[f,$('p_'+f).value.trim()])),photo}));$('pfm').textContent=m}catch(e){$('pfm').textContent='ذخیره نشد.'}};
+$('p_file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const i=new Image();i.src=URL.createObjectURL(f);await i.decode();
+  const n=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=256;
+  c.getContext('2d').drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,256,256);
+  URL.revokeObjectURL(i.src);photo=c.toDataURL('image/jpeg',0.8);show();save('عکس ذخیره شد ✅');
+ }catch(x){$('pfm').textContent='این عکس باز نشد.'}};
+$('pfb').onclick=()=>{const p=JSON.parse(localStorage.getItem('titan_profile')||'{}');F.forEach(f=>$('p_'+f).value=p[f]||'');photo=p.photo||'';show();$('p_mail').textContent=(uid()&&localStorage.getItem('tmail'))||'وارد حساب نشده‌ای';$('pfm').textContent='';$('pfl').hidden=!uid();$('pf').hidden=false};
+$('pfs').onclick=()=>save('ذخیره شد ✅');
 $('pfx').onclick=()=>$('pf').hidden=true;
 $('pfl').onclick=()=>open(true);
 if(uid()&&get())open(false);
