@@ -634,4 +634,63 @@ B.onAuthStateChanged(auth,async user=>{
 });
 })().catch(()=>say('اتصال برقرار نشد؛ اینترنت را بررسی کن.'));
 </script>
+<style>
+#pfb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;z-index:9000;padding:8px 12px;border-radius:20px;border:1px solid #444;background:#111;color:#fff}
+.ov{position:fixed;inset:0;background:#000;color:#fff;overflow:auto;padding:60px 20px;text-align:center}
+.ov[hidden]{display:none}#pf{z-index:100000}#lk{z-index:100001}
+.ov input,.ov button{display:block;width:100%;max-width:360px;margin:10px auto;padding:13px;border-radius:14px;border:1px solid #333;background:#181818;color:#fff;font-size:16px}
+</style>
+<button id="pfb">👤 پروفایل من</button>
+<div id="pf" class="ov" dir="rtl" hidden><h2>پروفایل من</h2>
+<input id="p_name" placeholder="نام"><input id="p_age" inputmode="numeric" placeholder="سن"><input id="p_height" inputmode="numeric" placeholder="قد (سانتی‌متر)"><input id="p_weight" inputmode="decimal" placeholder="وزن (کیلو)"><input id="p_goal" placeholder="هدف">
+<button id="pfs">ذخیره</button><button id="pfl">تنظیم رمز و Face ID</button><button id="pfx">بستن</button><p id="pfm"></p></div>
+<div id="lk" class="ov" dir="rtl" hidden><h2 id="lkt"></h2><input id="lkp" type="password" inputmode="numeric" maxlength="8" placeholder="رمز ۴ تا ۸ رقمی"><button id="lkok">تأیید</button><button id="lkf">ورود با Face ID</button><button id="lkx"></button><p id="lkm"></p></div>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),F=['name','age','height','weight','goal'];
+const uid=()=>localStorage.getItem('titan_uid'),key=()=>'tlock_'+uid();
+const get=()=>JSON.parse(localStorage.getItem(key())||'null');
+const rnd=()=>crypto.getRandomValues(new Uint8Array(32));
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const hash=async t=>b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(uid()+':'+t)));
+let setup=false;
+const open=s=>{setup=s;$('lk').hidden=false;$('lkp').value='';$('lkm').textContent='';
+ $('lkt').textContent=s?'برای دفعه‌های بعد رمز بساز':'رمزت را وارد کن';
+ $('lkf').hidden=s||!get()?.face;$('lkx').textContent=s?'فعلاً نه':'رمز را فراموش کردم'};
+$('lkok').onclick=async()=>{
+ const v=$('lkp').value;
+ if(setup){
+  if(!/^\d{4,8}$/.test(v)){$('lkm').textContent='رمز باید ۴ تا ۸ رقم انگلیسی باشد.';return}
+  const L={pin:await hash(v)};localStorage.setItem(key(),JSON.stringify(L));
+  setup=false;$('lkt').textContent='رمز ذخیره شد';$('lkok').hidden=$('lkp').hidden=true;$('lkf').hidden=!window.PublicKeyCredential;$('lkf').textContent='فعال کردن Face ID';$('lkx').textContent='تمام';
+ }else if(await hash(v)===get().pin)done();else $('lkm').textContent='رمز اشتباه است.';
+};
+const done=()=>{$('lk').hidden=true;$('lkok').hidden=$('lkp').hidden=false;$('lkf').textContent='ورود با Face ID'};
+$('lkf').onclick=async()=>{
+ try{const L=get();
+  if(!L.face){
+   const c=await navigator.credentials.create({publicKey:{challenge:rnd(),rp:{name:'TITAN'},user:{id:rnd(),name:'TITAN',displayName:'TITAN'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'}}});
+   L.face=b64(c.rawId);localStorage.setItem(key(),JSON.stringify(L));done();
+  }else{
+   await navigator.credentials.get({publicKey:{challenge:rnd(),userVerification:'required',allowCredentials:[{type:'public-key',id:Uint8Array.from(atob(L.face),c=>c.charCodeAt(0))}]}});done();
+  }
+ }catch(e){$('lkm').textContent='Face ID انجام نشد؛ از رمز استفاده کن.'}
+};
+$('lkx').onclick=()=>{
+ if(setup||$('lkp').hidden){done();return}
+ $('lkm').textContent='در حال خروج؛ دوباره با جیمیل وارد شو…';
+ const k=key();let out=false;
+ const t=setInterval(()=>{const b=$('tlo'),l=$('tl');
+  if(!out&&b){out=true;b.click()}
+  else if(out&&!l.hidden){clearInterval(t);localStorage.removeItem(k);done()}},500);
+};
+$('pfb').onclick=()=>{const p=JSON.parse(localStorage.getItem('titan_profile')||'{}');F.forEach(f=>$('p_'+f).value=p[f]||'');$('pfm').textContent='';$('pfl').hidden=!uid();$('pf').hidden=false};
+$('pfs').onclick=()=>{localStorage.setItem('titan_profile',JSON.stringify(Object.fromEntries(F.map(f=>[f,$('p_'+f).value.trim()]))));$('pfm').textContent='ذخیره شد ✅'};
+$('pfx').onclick=()=>$('pf').hidden=true;
+$('pfl').onclick=()=>open(true);
+if(uid()&&get())open(false);
+let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000&&uid()&&get())open(false)});
+let asked=false;setInterval(()=>{if(!asked&&uid()&&!get()&&$('tlo')&&$('tl').hidden){asked=true;open(true)}},1000);
+})();
+</script>
 </body></html>
