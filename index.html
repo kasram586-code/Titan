@@ -721,4 +721,51 @@ body #pfb{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:14px
 #pfb::after{content:"👤";font-size:24px}
 body .panel{box-shadow:0 10px 28px #0004}
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:active{transform:scale(.98)}
-</style></body></html>
+</style><button id="upd" dir="rtl" hidden style="position:fixed;z-index:150000;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);padding:15px;border:0;border-radius:16px;background:#77c99a;color:#07110c;font-weight:800;font-size:16px">نسخه جدید آماده است · به‌روزرسانی</button>
+<script>(()=>{const b=document.getElementById('upd'),mine=Date.parse(document.lastModified);
+const check=async()=>{try{const r=await fetch(location.pathname+'?c='+Date.now(),{method:'HEAD',cache:'no-store'});if(Date.parse(r.headers.get('last-modified'))>mine+60000)b.hidden=false}catch(e){}};
+b.onclick=()=>location.replace(location.pathname+'?u='+Date.now());
+check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,600000)})();</script><style>
+#wk{position:fixed;inset:0;z-index:8000;overflow:auto;background:#f6f7f9;color:#16181d;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 110px}
+#wk[hidden],#wp[hidden]{display:none}#wk h1{margin:0 0 4px;font-size:28px}#wk h1 b,#wp b{color:#d94a4a}
+#wk .c{background:#fff;border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 8px 24px #0000000f}
+#wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+#wdays button{aspect-ratio:1;border-radius:50%;border:2px solid #eed0d0;background:#fff;color:#16181d;padding:0;font-weight:700}
+#wdays .d{background:#77c99a;border-color:#77c99a}#wdays .s{background:#d94a4a;border-color:#d94a4a;color:#fff}
+.ex{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee}
+.ex i{font-style:normal;font-size:30px;width:58px;height:58px;border-radius:16px;background:#fbeaea;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.ex img,#wpi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ex small{display:block;color:#777}
+.wb{width:100%;padding:15px;border:0;border-radius:30px;background:#d94a4a;color:#fff;font-weight:800;font-size:17px;margin-top:14px}
+.wg{background:#e9ebef;color:#16181d}
+#wp{position:fixed;inset:0;z-index:9500;background:#fff;color:#16181d;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 30px) 22px}
+#wpi{font-size:100px;height:240px;border-radius:26px;background:#fbeaea;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}#wpt{font-size:72px;font-weight:900}
+</style>
+<div id="wk" dir="rtl"><h1>برنامه <b>۲۸ روزه</b></h1><div id="wsum"></div>
+<div class="c"><div id="wdays"></div></div><div class="c"><h3 id="wtt"></h3><div id="wlist"></div><button class="wb" id="wgo">شروع تمرین</button></div>
+<button class="wb wg" id="wmore">دانشنامه مکمل‌ها و بخش‌های دیگر</button></div>
+<button id="wopen" class="wb" style="position:fixed;z-index:7000;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);right:16px;width:auto;padding:14px 22px">🏋️ تمرین من</button>
+<div id="wp" dir="rtl" hidden><h2 id="wpn"></h2><div id="wpi"></div><div id="wpt"></div><div id="wpc"></div><button class="wb" id="wpp">توقف</button><button class="wb wg" id="wpx">حرکت بعدی</button><button class="wb wg" id="wpq">خروج</button></div>
+<script>(()=>{
+const $=i=>document.getElementById(i),fa=n=>n.toLocaleString('fa-IR');
+const E=[['اسکوات','🏋️'],['شنا (روی زانو هم می‌شود)','💪'],['پل باسن','🍑'],['لانج متناوب','🦵'],['پلانک','🧘'],['کرانچ','🔥'],['پروانه','🤸'],['کشش کمر و پشت','🙆']];
+const list=d=>d%7===0?[7]:[[0,1,4,6,7],[3,2,5,6,7],[0,2,1,5,7]][(d-1)%3];
+const secs=d=>30+Math.floor((d-1)/7)*5;
+const done=()=>JSON.parse(localStorage.getItem('titan_plan')||'[]');
+const pic=n=>`${E[n][1]}<img src="ex${n+1}.jpg" alt="" onerror="this.remove()">`;
+let day=0,q=[],k=0,left=0,t,paused=false;
+const draw=()=>{const D=done();if(!day){day=1;while(D.includes(day)&&day<28)day++}
+ $('wsum').textContent=`${fa(D.length)} روز از ۲۸ روز انجام شده`;
+ $('wdays').innerHTML=Array.from({length:28},(_,i)=>`<button data-d="${i+1}" class="${day===i+1?'s':D.includes(i+1)?'d':''}">${fa(i+1)}</button>`).join('');
+ $('wtt').textContent=`روز ${fa(day)} · ${day%7===0?'ریکاوری':'تمرین کل بدن'}`;
+ $('wlist').innerHTML=list(day).map(n=>`<div class="ex"><i>${pic(n)}</i><div>${E[n][0]}<small>${fa(secs(day))} ثانیه</small></div></div>`).join('')};
+$('wdays').onclick=e=>{if(e.target.dataset.d){day=+e.target.dataset.d;draw()}};
+const stop=()=>{clearInterval(t);$('wp').hidden=true};
+const show=()=>{if(k>=q.length){stop();const D=done();if(!D.includes(day))D.push(day);localStorage.setItem('titan_plan',JSON.stringify(D));day=0;draw();return}
+ const n=q[k];$('wpn').textContent=E[n][0];$('wpi').innerHTML=pic(n);left=secs(day);$('wpt').textContent=fa(left);$('wpc').textContent=`حرکت ${fa(k+1)} از ${fa(q.length)}`};
+$('wgo').onclick=()=>{q=list(day);k=0;paused=false;$('wpp').textContent='توقف';$('wp').hidden=false;show();clearInterval(t);t=setInterval(()=>{if(paused)return;$('wpt').textContent=fa(--left);if(left<=0){k++;show()}},1000)};
+$('wpp').onclick=()=>{paused=!paused;$('wpp').textContent=paused?'ادامه':'توقف'};
+$('wpx').onclick=()=>{k++;show()};$('wpq').onclick=stop;
+$('wmore').onclick=()=>$('wk').hidden=true;$('wopen').onclick=()=>{$('wk').hidden=false;day=0;draw()};
+draw();setInterval(()=>{if(!$('wk').hidden&&$('wp').hidden)draw()},5000);
+})();</script>
+</body></html>
