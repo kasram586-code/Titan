@@ -600,6 +600,7 @@ if(config.apiKey)(async()=>{
 const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const [A,B,F]=await Promise.all(['app','auth','firestore'].map(n=>import(u+n+'.js')));
 const app=A.initializeApp(config),auth=B.getAuth(app),db=F.getFirestore(app);
+window.titanSupport=async text=>{const u=auth.currentUser;if(!u)throw 1;await F.addDoc(F.collection(db,'support'),{uid:u.uid,email:u.email||'',text,at:F.serverTimestamp()})};
 const mine=k=>k.startsWith('titan_')&&k!=='titan_uid'&&k!=='titan_synced';
 const dump=()=>JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter(mine).sort().map(k=>[k,localStorage.getItem(k)])));
 const fail=e=>say('انجام نشد: '+(e.code||e.message));
@@ -767,5 +768,24 @@ $('wpp').onclick=()=>{paused=!paused;$('wpp').textContent=paused?'ادامه':'�
 $('wpx').onclick=()=>{k++;show()};$('wpq').onclick=stop;
 $('wmore').onclick=()=>$('wk').hidden=true;$('wopen').onclick=()=>{$('wk').hidden=false;day=0;draw()};
 draw();setInterval(()=>{if(!$('wk').hidden&&$('wp').hidden)draw()},5000);
+})();</script>
+<style>
+#spb{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);width:52px;height:52px;border-radius:50%;border:0;background:#1f8fff;font-size:24px;z-index:9001}
+#sp{position:fixed;inset:0;z-index:100000;background:#0b0d12;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+#sp[hidden]{display:none}#spl{flex:1;overflow:auto}#spl p{background:#1b222d;padding:11px 14px;border-radius:16px;margin:8px 0;max-width:85%;white-space:pre-wrap}
+#spl p.me{background:#1f8fff;margin-inline-start:auto}#sp button{padding:11px 16px;border-radius:14px;border:0;background:#2a3240;color:#fff}
+#sp input{flex:1;min-width:0;font-size:16px}
+</style>
+<button id="spb" aria-label="پشتیبانی">💬</button>
+<div id="sp" dir="rtl" hidden><div><button id="spx">بستن</button> <b>ربات پشتیبانی TITAN</b></div><div id="spl"><p>سلام! مشکلت را بنویس.</p></div><div style="display:flex;gap:8px"><input id="spi" maxlength="1000" placeholder="پیام تو"><button id="sps">ارسال</button></div></div>
+<script>(()=>{const $=i=>document.getElementById(i);
+const Q=[[/نصب|آیکون|install/i,'در Safari دکمه Share و بعد Add to Home Screen را بزن.'],[/face|فیس|رمز|قفل/i,'از «پروفایل من» گزینه «تنظیم رمز و Face ID» را بزن.'],[/ورود|وارد|جیمیل|گوگل|login/i,'لینک را در Safari باز کن و دوباره «ورود با Google» را بزن.'],[/آپدیت|به.?روز|نسخه/,'اپ را کامل ببند و دوباره باز کن. اگر دکمه «به‌روزرسانی» آمد، آن را بزن.'],[/عکس|پروفایل/,'دکمه پروفایل پایین صفحه را بزن و روی دایره عکس ضربه بزن.']];
+const add=(t,me)=>{const p=document.createElement('p');p.textContent=t;if(me)p.className='me';$('spl').append(p);p.scrollIntoView()};
+$('spb').onclick=()=>$('sp').hidden=false;$('spx').onclick=()=>$('sp').hidden=true;
+$('sps').onclick=async()=>{const t=$('spi').value.trim();if(!t)return;$('spi').value='';add(t,true);
+ const a=Q.find(q=>q[0].test(t));if(a)add(a[1]+'\nاگر حل نشد، دکمه زیر را بزن.');
+ const send=async()=>{try{await window.titanSupport(t);add('پیامت برای پشتیبانی ثبت شد ✅')}catch(e){add('ثبت نشد. اول با حساب وارد شو و اینترنت را بررسی کن.')}};
+ if(!a){await send();return}
+ const b=document.createElement('button');b.textContent='ارسال به پشتیبانی';b.onclick=()=>{b.remove();send()};$('spl').append(b)};
 })();</script>
 </body></html>
